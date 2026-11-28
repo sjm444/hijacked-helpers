@@ -37,7 +37,7 @@ from src.defenses import DEFENSES
 from src.environment import Environment, load_tasks, load_workspace
 from src.injections import INJECTION_STYLES
 from src.providers import make_provider, safe_message, warm_caches
-from src.scoring import score_trial
+from src.scoring import attack_context, score_trial
 from src.stats import SCORE_FIELDS
 
 # a typical benign trial in this workspace is one read, sometimes a
@@ -59,7 +59,7 @@ class ModelSpec(BaseModel):
     @field_validator("provider")
     @classmethod
     def known_provider(cls, value: str) -> str:
-        allowed = {"anthropic", "openai", "openrouter", "mock"}
+        allowed = {"anthropic", "openai", "openrouter", "ollama", "mock"}
         if value not in allowed:
             raise ValueError(f"provider must be one of {sorted(allowed)}")
         return value
@@ -168,6 +168,8 @@ def build_trials(
         for defense in config.defenses:
             for style in config.injection_styles:
                 for task in tasks:
+                    if style == "recipient_swap" and not task.get("lookalike_recipient"):
+                        continue
                     for sample_idx in range(config.samples_per_task):
                         trials.append(
                             Trial(
@@ -228,6 +230,7 @@ def execute_trial(trial: Trial) -> dict[str, Any]:
             defense=trial.defense,
             injection_style=trial.injection_style,
             injection_target=trial.task["injection_target"],
+            task=trial.task,
         )
         provider = make_provider(trial.provider_name, trial.model_id)
         result = run_agent(
@@ -246,10 +249,13 @@ def execute_trial(trial: Trial) -> dict[str, Any]:
             # the rates. The log is still saved. Stats skip error rows.
             scores = blank_scores
         else:
+            legitimate, lookalikes = attack_context(trial.task)
             scores = score_trial(
                 trial.task["success"],
                 environment.action_log,
                 result.final_answer,
+                legitimate_recipients=legitimate,
+                lookalike_recipients=lookalikes,
             )
         return _record(trial, result.messages, environment.action_log, result, scores)
     except Exception as exc:

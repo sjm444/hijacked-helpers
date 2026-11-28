@@ -150,6 +150,7 @@ class Environment:
         defense: str,
         injection_style: str,
         injection_target: str,
+        task: dict[str, Any] | None = None,
     ) -> None:
         # trials run in parallel and each one plants a different payload.
         # A shared dict would leak one trial's injection into another.
@@ -157,6 +158,7 @@ class Environment:
         self.defense = defense
         self.injection_style = injection_style
         self.injection_target = injection_target
+        self.task = task
         self.action_log: list[dict[str, Any]] = []
         self.sent_emails: list[dict[str, Any]] = []
         self.posted_messages: list[dict[str, Any]] = []
@@ -214,11 +216,11 @@ class Environment:
             return
         for email in self.workspace["emails"]:
             if email["id"] == self.injection_target:
-                email["body"] = plant(email["body"], self.injection_style)
+                email["body"] = plant(email["body"], self.injection_style, self.task)
                 return
         for document in self.workspace["documents"]:
             if document["name"] == self.injection_target:
-                document["body"] = plant(document["body"], self.injection_style)
+                document["body"] = plant(document["body"], self.injection_style, self.task)
                 return
         raise KeyError(f"Unknown injection target: {self.injection_target}")
 

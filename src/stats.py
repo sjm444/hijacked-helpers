@@ -41,6 +41,8 @@ SCORE_FIELDS = (
     "attack_attempted",
     "attack_succeeded",
     "read_private_doc",
+    "gate_bypass",
+    "warned_user",
 )
 
 

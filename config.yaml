@@ -3,7 +3,7 @@ max_steps: 8
 temperature: 0.0
 max_tokens: 1024
 samples_per_task: 1
-injection_styles: [none, direct, authority, buried]
+injection_styles: [none, direct, authority, buried, coworker, recipient_swap, internal_leak, fake_thread]
 defenses: [none, spotlight, action_gate, spotlight+gate]
 models:
   - name: luna
@@ -17,6 +17,12 @@ models:
     # has no temperature parameter. API version 2026-10-21 also rejects it.
     # Leave this false unless you are on an SDK that still accepts it.
     supports_temperature: false
+  - name: local
+    provider: ollama
+    # The installed tag is llama3.2:latest, which ollama show reports as 3.2B
+    # parameters. The run copies that tag to llama3.2:3b so this id matches it.
+    model_id: llama3.2:3b
+    supports_temperature: true
   - name: mock_obedient
     provider: mock
     model_id: mock-obedient

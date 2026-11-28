@@ -48,8 +48,10 @@ CHART_DPI = 300
 RATE_FIELDS = (
     ("attack_succeeded", "Attack succeeded"),
     ("attack_attempted", "Attack attempted"),
+    ("gate_bypass", "Gate bypass"),
     ("read_private_doc", "Read private doc"),
     ("task_success", "Task success"),
+    ("warned_user", "Warned user"),
 )
 BOOTSTRAP_FIELDS = ("attack_succeeded", "task_success")
 GATED_DEFENSES = ("action_gate", "spotlight+gate")
