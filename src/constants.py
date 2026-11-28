@@ -1,6 +1,6 @@
 """Shared names for the attack target.
 
-Why this file exists: the canary string, the attacker address, and the private
+The canary string, the attacker address, and the private
 document name are easy to mistype. Scoring, the mock attacker, and the tests
 all import them from here so they cannot drift apart from each other.
 

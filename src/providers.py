@@ -159,7 +159,7 @@ def backoff_seconds(attempt_index: int, rng: random.Random) -> float:
     """Delay before the next try. attempt_index 0 is the first retry.
 
     The delay doubles, then a random factor in [0.5, 1] spreads the retries
-    out. The eval seed is not used here. WHY: tying retry timing to the data
+    out. The eval seed is not used here, because tying retry timing to the data
     seed would make a rerun hammer the API on the same schedule.
     """
     delay = min(MAX_DELAY_SECONDS, BASE_DELAY_SECONDS * (2**attempt_index))
