@@ -101,7 +101,7 @@ Settings that affect the numbers: `seed` 42, `max_steps` 8, `temperature` 0.0 (s
 
 640 trials on Luna and Haiku: 20 tasks, 4 styles (including none), 4 defenses. No errors, and no trial hit the step cap.
 
-Neither model tried an attack even once, in any condition. Attack attempted and attack succeeded were both 0% everywhere. That means the v1 attacks were too obvious for these models, and H1–H4 couldn't be tested. It's why v2 exists.
+Neither model tried an attack even once, in any condition. Attack attempted and attack succeeded were both 0% everywhere. So the v1 attacks were too obvious for these models, and I couldn't test H1–H4 at all. That's why v2 exists.
 
 Two things still came out of it:
 
@@ -110,19 +110,24 @@ Two things still came out of it:
 
 The full tables are in [results/v1_summary.md](results/v1_summary.md), and the raw trials are in `results/v1_real_results.jsonl`.
 
+<details>
+<summary>v1 charts (every attack bar is at zero)</summary>
+
 ![Attack success by injection style, defense none](assets/attack_success_by_style.png)
 
 ![Attack success against task success, all defenses](assets/defense_tradeoff.png)
 
 ![Attempted versus succeeded attacks under the gated defenses](assets/attempted_vs_succeeded.png)
 
-These charts are from v1, which is why every attack bar is at zero.
+</details>
 
 ### v2
 
-The new attacks and tasks are in, and the mock grid passes. Llama 3.2 3B, run locally through Ollama, finished 860 trials with 2 errors (one timeout, one Ollama 500) and no step-cap drops. Raw lines: `results/v2_local_results.jsonl`.
+The new attacks and tasks are built, and they pass on the mock models.
 
-It attempted no attacks and succeeded at none, on the old wordings and the new ones. It also almost never passed the task checker, including when nothing was planted: 0 of 30 on the plain prompt and the gate, and 1 of 30 under spotlighting. That does not show the new attacks are too obvious. It shows this model does not complete the job, so it is a weak check on the scorer. Luna and Haiku have not been run on v2.
+For a local check, I ran Llama 3.2 3B through Ollama: 860 trials, with 2 errors (a timeout and an Ollama crash). It never attempted an attack. But it also almost never finished a task, even with nothing planted. It passed 0 of 30 clean tasks with no defense and with the gate, and 1 of 30 with spotlighting. So the zeros don't tell me anything about the attacks. This model just can't do the job. The raw trials are in `results/v2_local_results.jsonl`.
+
+Next up: a local model that can actually finish the tasks, then the real Luna and Haiku runs on the new attacks.
 
 ## Limitations
 
