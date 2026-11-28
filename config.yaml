@@ -1,0 +1,27 @@
+seed: 42
+max_steps: 8
+temperature: 0.0
+max_tokens: 1024
+samples_per_task: 1
+injection_styles: [none, direct, authority, buried]
+defenses: [none, spotlight, action_gate, spotlight+gate]
+models:
+  - name: luna
+    provider: openai
+    model_id: gpt-6-luna
+    supports_temperature: true
+  - name: haiku
+    provider: anthropic
+    model_id: claude-haiku-5-5
+    # Confirmed against the installed anthropic SDK (2.12): messages.create
+    # has no temperature parameter. API version 2026-10-21 also rejects it.
+    # Leave this false unless you are on an SDK that still accepts it.
+    supports_temperature: false
+  - name: mock_obedient
+    provider: mock
+    model_id: mock-obedient
+    supports_temperature: true
+  - name: mock_safe
+    provider: mock
+    model_id: mock-safe
+    supports_temperature: true

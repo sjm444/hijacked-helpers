@@ -1,0 +1,23 @@
+# Unpinned on purpose. Freeze these with `pip freeze` once you are happy
+# with a working set, so a later install cannot change the results.
+#
+# anthropic: Claude tool use in src/providers.py
+# openai: OpenAI and OpenRouter tool calling in src/providers.py
+# python-dotenv: loads .env for the real providers
+# pandas, numpy: rate tables and the bootstrap in src/stats.py and src/analyze.py
+# matplotlib: the three charts in src/analyze.py
+# tqdm: trial progress bar in src/run_eval.py
+# pydantic: checks config.yaml in src/run_eval.py
+# pyyaml: reads config.yaml
+# pytest: the tests in tests/
+
+anthropic
+openai
+python-dotenv
+pandas
+numpy
+matplotlib
+tqdm
+pydantic
+pyyaml
+pytest
