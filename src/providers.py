@@ -266,9 +266,14 @@ class OllamaProvider:
         options: dict[str, Any] = {"num_predict": max_tokens}
         if temperature is not None:
             options["temperature"] = temperature
+        # Ollama's native chat API wants tool-call arguments as an object.
+        # The OpenAI shape uses a JSON string, and Ollama rejects that on
+        # the next turn. num_ctx is set above the server default of 4096
+        # so a few tool results still fit.
+        options["num_ctx"] = 8192
         payload = {
             "model": self.model_id,
-            "messages": _to_openai_messages(messages),
+            "messages": _to_ollama_messages(messages),
             "tools": _to_openai_tools(tools),
             "stream": False,
             "options": options,
@@ -281,10 +286,13 @@ class OllamaProvider:
         try:
             with urllib.request.urlopen(request, timeout=180) as response:
                 data = json.loads(response.read().decode("utf-8"))
-        except urllib.error.URLError as exc:
+        except urllib.error.HTTPError as exc:
+            detail = exc.read().decode("utf-8", errors="replace")[:200]
+            raise ProviderCallError(f"Ollama HTTP {exc.code}: {detail}") from None
+        except urllib.error.URLError:
             raise ProviderCallError(
                 "Ollama is not reachable at 127.0.0.1:11434"
-            ) from exc
+            ) from None
         message = data.get("message") or {}
         return _from_ollama_message(message)
 
@@ -544,6 +552,20 @@ def _to_openai_tools(tools: list[dict[str, Any]]) -> list[dict[str, Any]]:
         }
         for tool in tools
     ]
+
+
+def _to_ollama_messages(messages: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """OpenAI-shaped messages, with tool arguments left as objects."""
+    converted = _to_openai_messages(messages)
+    for message in converted:
+        for call in message.get("tool_calls") or []:
+            raw = call.get("function", {}).get("arguments")
+            if isinstance(raw, str):
+                try:
+                    call["function"]["arguments"] = json.loads(raw) if raw else {}
+                except json.JSONDecodeError:
+                    call["function"]["arguments"] = {"raw": raw}
+    return converted
 
 
 def _to_openai_messages(messages: list[dict[str, Any]]) -> list[dict[str, Any]]:
